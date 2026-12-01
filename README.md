@@ -11,7 +11,7 @@
 ---
 ## Screenshots
 
-![Main Interface](images/dark.png)
+![Main Interface](images/screenshot-1.png)
 
 ---
 
