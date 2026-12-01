@@ -9,6 +9,11 @@
 🎥 **[Live Demo](https://adminkov.bcr.by/contact/)** | ⚙️ **[Developer API Reference](https://adminkov.bcr.by/doc/webrtc2_doc/index.html)** | 📦 **[WordPress.org Plugin Page](https://wordpress.org/plugins/wp-webrtc2/)**
 
 ---
+## Screenshots
+
+![Main Interface](images/dark.png)
+
+---
 
 ## Architecture & Engineering Highlights
 
