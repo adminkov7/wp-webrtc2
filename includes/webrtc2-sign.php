@@ -256,9 +256,7 @@ function webrtc2_sign() {
 		$_state    = webrtc2_validate_state( $raw_state );
 	}
 	// Browser name of user.
-	if ( false !== strpos( $_user_agent, 'WP-WebRTC2-client' ) ) {
-		$_browser = 'WP-WebRTC2-client';
-	} elseif ( isset( $_POST['browser'] ) ) {
+	if ( isset( $_POST['browser'] ) ) {
 		$raw_browser = sanitize_text_field( wp_unslash( $_POST['browser'] ) );
 		$_browser    = webrtc2_validate_browser_name( $raw_browser );
 	}
@@ -480,40 +478,14 @@ function webrtc2_sign() {
 		}
 
 		if ( 'start' === $_state ) {
-			$host_data  = wp_get_current_user();
-			$host_role  = is_array( $host_data->roles ) ? implode( ', ', $host_data->roles ) : '';
-			$current_ip = webrtc2_validate_ip();
-			$saved_ip   = (string) get_user_meta( $host_data->ID, 'user_ip', true );
-
-			if ( '' !== $current_ip && $current_ip !== $saved_ip ) {
-				$whois_service = isset( $val['whois_service'] ) ? esc_attr( $val['whois_service'] ) : 'none';
-				$arr           = webrtc2_who_is( $current_ip, $whois_service );
-
-				if ( ! isset( $arr['failed'] ) && isset( $arr['country'] ) ) {
-					$arr_country = explode( '<br>', (string) $arr['country'] );
-
-					$tz           = isset( $arr['timezone'] ) ? (string) $arr['timezone'] : '';
-					$country_code = isset( $arr_country[0] ) ? trim( $arr_country[0] ) : '';
-					$country_name = isset( $arr_country[1] ) ? substr( $arr_country[1], 9 ) : '';
-					$region       = isset( $arr_country[2] ) ? substr( $arr_country[2], 8 ) : '';
-					$city         = isset( $arr_country[3] ) ? substr( $arr_country[3], 6 ) : '';
-
-					update_user_meta( $host_data->ID, 'time_zone', esc_attr( $tz ) );
-					update_user_meta( $host_data->ID, 'user_country_code', esc_attr( $country_code ) );
-					update_user_meta( $host_data->ID, 'user_country_name', esc_attr( $country_name ) );
-					update_user_meta( $host_data->ID, 'user_region', esc_attr( $region ) );
-					update_user_meta( $host_data->ID, 'user_city', esc_attr( $city ) );
-					update_user_meta( $host_data->ID, 'user_ip', esc_attr( $current_ip ) );
-				} else {
-					update_user_meta( $host_data->ID, 'user_ip', esc_attr( $current_ip ) );
-				}
-			}
+			$host_data = wp_get_current_user();
+			$host_role = is_array( $host_data->roles ) ? implode( ', ', $host_data->roles ) : '';
 
 			$host_country_code = (string) get_user_meta( $host_data->ID, 'user_country_code', true );
 			$host_country_name = (string) get_user_meta( $host_data->ID, 'user_country_name', true );
 			$host_region       = (string) get_user_meta( $host_data->ID, 'user_region', true );
 			$host_city         = (string) get_user_meta( $host_data->ID, 'user_city', true );
-			$host_ip           = ( '' !== $current_ip ) ? $current_ip : (string) get_user_meta( $host_data->ID, 'user_ip', true );
+			$host_ip           = (string) get_user_meta( $host_data->ID, 'user_ip', true );
 
 			$values = array(
 				'session_id' => $session_id,

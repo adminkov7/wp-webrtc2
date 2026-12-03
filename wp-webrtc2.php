@@ -309,7 +309,7 @@ function webrtc2_process_autologin() {
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id, true );
 
-	setcookie( 'webrtc2_client', 'WP-WebRTC2-client', 0, '/', COOKIE_DOMAIN, is_ssl(), true );
+	setcookie( 'webrtc2_client', 'WP-WebRTC2-client', time() + DAY_IN_SECONDS, '/', COOKIE_DOMAIN, is_ssl(), true );
 	$_SERVER['HTTP_USER_AGENT'] = 'WP-WebRTC2-client';
 
 	$redirect_url = remove_query_arg( 'webrtc2_autologin' );

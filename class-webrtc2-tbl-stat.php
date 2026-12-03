@@ -109,95 +109,37 @@ class WebRTC2_Tbl_Stat extends WP_List_Table {
 	 * @param string $search Search.
 	 * @return Array
 	 */
-	/**
-	 * Get the table data
-	 *
-	 * @param string $search Search.
-	 * @return Array
-	 */
 	private function webrtc2_table_data( $search = '' ) {
 		global $wpdb;
-
-		$sortable = array_keys( $this->get_sortable_columns() );
-
-		$raw_orderby = filter_input( INPUT_GET, 'orderby', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-		$orderby     = ( is_string( $raw_orderby ) && in_array( $raw_orderby, $sortable, true ) )
-			? sanitize_key( $raw_orderby )
-			: 'id';
-
-		$raw_order = filter_input( INPUT_GET, 'order', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-		$is_asc    = ( is_string( $raw_order ) && 'asc' === strtolower( $raw_order ) );
 
 		if ( ! empty( $search ) ) {
 			$like = '%' . $wpdb->esc_like( $search ) . '%';
 
-			if ( $is_asc ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$result = $wpdb->get_results(
-					$wpdb->prepare(
-						"
-						SELECT *
-						FROM {$wpdb->prefix}webrtc2_call_stat
-						WHERE user_name LIKE %s OR
-						`role` LIKE %s OR
-						`user_ip` LIKE %s OR
-						`browser` LIKE %s
-						ORDER BY %i ASC
-						",
-						$like,
-						$like,
-						$like,
-						$like,
-						$orderby
-					),
-					ARRAY_A
-				);
-			} else {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-				$result = $wpdb->get_results(
-					$wpdb->prepare(
-						"
-						SELECT *
-						FROM {$wpdb->prefix}webrtc2_call_stat
-						WHERE user_name LIKE %s OR
-						`role` LIKE %s OR
-						`user_ip` LIKE %s OR
-						`browser` LIKE %s
-						ORDER BY %i DESC
-						",
-						$like,
-						$like,
-						$like,
-						$like,
-						$orderby
-					),
-					ARRAY_A
-				);
-			}
-		} elseif ( $is_asc ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$result = $wpdb->get_results(
 				$wpdb->prepare(
 					"
 					SELECT *
 					FROM {$wpdb->prefix}webrtc2_call_stat
-					ORDER BY %i ASC
+					WHERE user_name LIKE %s OR
+					`role` LIKE %s OR
+					`user_ip` LIKE %s OR
+					`browser` LIKE %s
 					",
-					$orderby
+					$like,
+					$like,
+					$like,
+					$like
 				),
 				ARRAY_A
 			);
 		} else {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$result = $wpdb->get_results(
-				$wpdb->prepare(
-					"
-					SELECT *
-					FROM {$wpdb->prefix}webrtc2_call_stat
-					ORDER BY %i DESC
-					",
-					$orderby
-				),
+				"
+				SELECT *
+				FROM {$wpdb->prefix}webrtc2_call_stat
+				",
 				ARRAY_A
 			);
 		}
@@ -261,39 +203,15 @@ class WebRTC2_Tbl_Stat extends WP_List_Table {
 				break;
 
 			case 'report':
-				$sortable    = array_keys( $this->get_sortable_columns() );
-				$raw_orderby = filter_input( INPUT_GET, 'orderby', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-				$orderby     = ( is_string( $raw_orderby ) && in_array( $raw_orderby, $sortable, true ) )
-					? sanitize_key( $raw_orderby )
-					: 'id';
-
-				$raw_order = filter_input( INPUT_GET, 'order', FILTER_SANITIZE_FULL_SPECIAL_CHARS );
-				$is_asc    = ( is_string( $raw_order ) && 'asc' === strtolower( $raw_order ) );
-
-				$query_args   = $ids;
-				$query_args[] = $orderby;
-
-				if ( $is_asc ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$result = $wpdb->get_results(
-						$wpdb->prepare(
-							// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-							"SELECT * FROM {$wpdb->prefix}webrtc2_call_stat WHERE `id` IN ($placeholders) ORDER BY %i ASC",
-							$query_args
-						),
-						ARRAY_A
-					);
-				} else {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-					$result = $wpdb->get_results(
-						$wpdb->prepare(
-							// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-							"SELECT * FROM {$wpdb->prefix}webrtc2_call_stat WHERE `id` IN ($placeholders) ORDER BY %i DESC",
-							$query_args
-						),
-						ARRAY_A
-					);
-				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$result = $wpdb->get_results(
+					$wpdb->prepare(
+						// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+						"SELECT * FROM {$wpdb->prefix}webrtc2_call_stat WHERE `id` IN ($placeholders)",
+						$ids
+					),
+					ARRAY_A
+				);
 
 				if ( ! empty( $result ) ) {
 					$report_token = md5( wp_json_encode( $ids ) . wp_rand() );
@@ -556,16 +474,16 @@ class WebRTC2_Tbl_Stat extends WP_List_Table {
 	 */
 	public function get_sortable_columns() {
 		$sortable_columns = array(
-			'id'         => array( 'id', false ),
-			'session_id' => array( 'session_id', false ),
-			'user_name'  => array( 'user_name', false ),
-			'role'       => array( 'role', false ),
-			'initiator'  => array( 'initiator', false ),
-			'user_ip'    => array( 'user_ip', false ),
-			'country'    => array( 'country', false ),
-			'date_start' => array( 'date_start', false ),
-			'date_stop'  => array( 'date_stop', false ),
-			'browser'    => array( 'browser', false ),
+			'id'         => array( 'id', true ),
+			'session_id' => array( 'session_id', true ),
+			'user_name'  => array( 'user_name', true ),
+			'role'       => array( 'role', true ),
+			'initiator'  => array( 'initiator', true ),
+			'user_ip'    => array( 'user_ip', true ),
+			'country'    => array( 'country', true ),
+			'date_start' => array( 'date_start', true ),
+			'date_stop'  => array( 'date_stop', true ),
+			'browser'    => array( 'browser', true ),
 		);
 
 		return $sortable_columns;
